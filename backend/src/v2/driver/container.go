@@ -316,6 +316,14 @@ func Container(ctx context.Context, opts common.Options, clientManager client_ma
 			pvcNames = append(pvcNames, GetWorkspacePVCName(opts.RunName))
 		}
 
+		// ConfigMaps and Secrets select the data a task reads, as PVCs do, so
+		// they share the mounted-data part of the cache identity.
+		platformSources, err := platformSourceCacheIdentities(opts, inputParams)
+		if err != nil {
+			return execution, err
+		}
+		pvcNames = append(pvcNames, platformSources...)
+
 		fingerPrint, cachedTask, driverErr = getFingerPrintsAndID(ctx, execution, clientManager.KFPAPIClient(), &opts, pvcNames)
 		if driverErr != nil {
 			return execution, driverErr
